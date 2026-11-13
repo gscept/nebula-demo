@@ -12,3 +12,8 @@ CMakeUserPresets.json
 imgui.ini
 
 intermediate/*
+
+obj/*
+**/obj/*
+NebulaDemo.csproj
+global.json

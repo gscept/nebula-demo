@@ -5,8 +5,6 @@
 #include "application/stdneb.h"
 #include "playermanager.h"
 #include "input/inputserver.h"
-#include "graphics/cameracontext.h"
-#include "visibility/visibilitycontext.h"
 #include "imgui.h"
 #include "dynui/im3d/im3dcontext.h"
 #include "graphicsfeature/graphicsfeatureunit.h"
@@ -20,6 +18,7 @@
 #include "properties/input.h"
 #include "basegamefeature/components/position.h"
 #include "basegamefeature/components/orientation.h"
+#include "graphicsfeature/components/camera.h"
 
 namespace Demo
 {
@@ -100,7 +99,7 @@ PlayerManager::OnActivate()
 
     this->mainCameraEntity = world->CreateEntity();
     GraphicsFeature::Camera* camera = world->AddComponent<GraphicsFeature::Camera>(this->mainCameraEntity);
-    
+
     camera->aspectRatio = (float)width / (float)height;
     camera->viewHandle = GraphicsFeature::GraphicsFeatureUnit::Instance()->GetDefaultViewHandle();
     
