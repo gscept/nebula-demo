@@ -14,9 +14,12 @@
 #include "gamestatemanager.h"
 #include "profiling/profiling.h"
 #include "audiofeature/audiofeatureunit.h"
+#include "navigationfeature/navigationfeatureunit.h"
 
 #ifdef NEBULA_EDITOR_ENABLED
 #include "editorfeature/editorfeatureunit.h"
+// The new editor, picked with -neweditor. Its viewport comes from the graphics feature
+#include "neweditor/core/editorfeatureunit.h"
 #endif
 
 #include "nflatbuffer/nebula_flat.h"
@@ -48,12 +51,24 @@ private:
         this->audioFeature->SetCmdLineArgs(this->GetCmdLineArgs());
         this->gameServer->AttachGameFeature(this->audioFeature);
 
+        this->navigationFeature = NavigationFeature::NavigationFeatureUnit::Create();
+        this->gameServer->AttachGameFeature(this->navigationFeature);
+
         this->demoFeatureUnit = Demo::DemoGameFeatureUnit::Create();
         this->gameServer->AttachGameFeature(this->demoFeatureUnit);
 
 #ifdef NEBULA_EDITOR_ENABLED
-        this->editorFeatureUnit = EditorFeature::EditorFeatureUnit::Create();
-        this->gameServer->AttachGameFeature(this->editorFeatureUnit);
+        if (this->GetCmdLineArgs().GetBoolFlag("-neweditor"))
+        {
+            // Runs without -editor: the new editor draws into the game's own UI pass
+            this->newEditorFeatureUnit = Editor::EditorFeatureUnit::Create();
+            this->gameServer->AttachGameFeature(this->newEditorFeatureUnit);
+        }
+        else
+        {
+            this->editorFeatureUnit = EditorFeature::EditorFeatureUnit::Create();
+            this->gameServer->AttachGameFeature(this->editorFeatureUnit);
+        }
 #endif
         IO::URI tablePath = "proj:work/data/tables/base_level.json"_uri;
         CompileFlatbuffer(App::LevelSettings, tablePath, "tbl:app");
@@ -61,28 +76,41 @@ private:
     /// cleanup game features
     void CleanupGameFeatures()
     {
+#ifdef NEBULA_EDITOR_ENABLED
+        // The editor goes first, because it releases the panels the graphics feature gave it
+        if (this->newEditorFeatureUnit != nullptr)
+        {
+            this->gameServer->RemoveGameFeature(this->newEditorFeatureUnit);
+            this->newEditorFeatureUnit = nullptr;
+        }
+        if (this->editorFeatureUnit != nullptr)
+        {
+            this->gameServer->RemoveGameFeature(this->editorFeatureUnit);
+            this->editorFeatureUnit = nullptr;
+        }
+#endif
         this->gameServer->RemoveGameFeature(this->physicsFeature);
         this->gameServer->RemoveGameFeature(this->graphicsFeature);
         this->gameServer->RemoveGameFeature(this->demoFeatureUnit);
         this->gameServer->RemoveGameFeature(this->audioFeature);
+        this->gameServer->RemoveGameFeature(this->navigationFeature);
         this->audioFeature = nullptr;
+        this->navigationFeature = nullptr;
         this->physicsFeature = nullptr;
         this->graphicsFeature = nullptr;
         this->demoFeatureUnit = nullptr;
 
-#ifdef NEBULA_EDITOR_ENABLED
-        this->gameServer->RemoveGameFeature(this->editorFeatureUnit);
-        this->editorFeatureUnit = nullptr;
-#endif
     }
 
     Ptr<GraphicsFeature::GraphicsFeatureUnit> graphicsFeature;
     Ptr<PhysicsFeature::PhysicsFeatureUnit> physicsFeature;
     Ptr<AudioFeature::AudioFeatureUnit> audioFeature;
+    Ptr<NavigationFeature::NavigationFeatureUnit> navigationFeature;
     Ptr<Demo::DemoGameFeatureUnit> demoFeatureUnit;
 
 #ifdef NEBULA_EDITOR_ENABLED
     Ptr<EditorFeature::EditorFeatureUnit> editorFeatureUnit;
+    Ptr<Editor::EditorFeatureUnit> newEditorFeatureUnit;
 #endif
 };
 

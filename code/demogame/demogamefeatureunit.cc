@@ -16,9 +16,11 @@
 #include "properties/spaceship.h"
 #include "game/world.h"
 #include "managers/aimanager.h"
+#include "managers/navdemomanager.h"
 #include "appgame/gameapplication.h"
 #include "frame/default.h"
 #include "coregraphics/swapchain.h"
+#include "dynui/imguicontext.h"
 
 namespace Demo
 {
@@ -71,6 +73,7 @@ DemoGameFeatureUnit::OnActivate()
     this->AttachManager(Demo::MovementManager::Create());
     this->AttachManager(Demo::PlayerManager::Create());
     this->AttachManager(Demo::AiManager::Create());
+    this->AttachManager(Demo::NavDemoManager::Create());
 
 #if WITH_NEBULA_EDITOR
     if (!App::GameApplication::IsEditorEnabled())
@@ -81,6 +84,14 @@ DemoGameFeatureUnit::OnActivate()
             const auto& windows = Graphics::GraphicsServer::Instance()->GetWindows();
             for (const auto& window : windows)
             {
+                // The scene with the UI over it is the main window's. A window ImGui made for a
+                // window dragged out of the main one only shows that window's UI
+                if (window != CoreGraphics::MainWindow)
+                {
+                    Dynui::ImguiContext::PresentWindow(window, frameIndex, bufferIndex);
+                    continue;
+                }
+
                 CoreGraphics::DisplayMode mode = CoreGraphics::WindowGetDisplayMode(window);
                 CoreGraphics::SwapchainId swapchain = CoreGraphics::WindowGetSwapchain(window);
 

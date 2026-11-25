@@ -19,6 +19,8 @@ fips_dir(.)
             inputmanager.cc
             movementmanager.h
             movementmanager.cc
+            navdemomanager.h
+            navdemomanager.cc
         )
 
     fips_dir(properties)
@@ -28,6 +30,6 @@ fips_dir(.)
             spaceship.json
         )
 
-fips_deps(foundation application graphicsfeature physicsfeature audiofeature render resource dynui editor)
+fips_deps(foundation application graphicsfeature physicsfeature audiofeature navigationfeature render resource dynui editor neweditor)
 target_include_directories(nebula-demo PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 nebula_end_app()
