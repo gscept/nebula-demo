@@ -30,6 +30,6 @@ fips_dir(.)
             spaceship.json
         )
 
-fips_deps(foundation application graphicsfeature physicsfeature audiofeature navigationfeature render resource dynui editor neweditor)
+fips_deps(foundation application graphicsfeature physicsfeature audiofeature navigationfeature render resource dynui neweditor editorassets)
 target_include_directories(nebula-demo PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 nebula_end_app()

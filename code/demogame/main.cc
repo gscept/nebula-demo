@@ -17,9 +17,9 @@
 #include "navigationfeature/navigationfeatureunit.h"
 
 #ifdef NEBULA_EDITOR_ENABLED
-#include "editorfeature/editorfeatureunit.h"
-// The new editor, picked with -neweditor. Its viewport comes from the graphics feature
+// The editor, picked with -neweditor. Its viewport comes from the graphics feature
 #include "neweditor/core/editorfeatureunit.h"
+#include "editorassets/assetsfeatureunit.h"
 #endif
 
 #include "nflatbuffer/nebula_flat.h"
@@ -58,15 +58,14 @@ private:
         this->gameServer->AttachGameFeature(this->demoFeatureUnit);
 
 #ifdef NEBULA_EDITOR_ENABLED
-        if (this->GetCmdLineArgs().GetBoolFlag("-neweditor"))
+        if (this->GetCmdLineArgs().GetBoolFlag("-editor"))
         {
-            // Runs without -editor: the new editor draws into the game's own UI pass
-            this->newEditorFeatureUnit = Editor::EditorFeatureUnit::Create();
-            this->gameServer->AttachGameFeature(this->newEditorFeatureUnit);
-        }
-        else
-        {
-            this->editorFeatureUnit = EditorFeature::EditorFeatureUnit::Create();
+            // The asset side registers its panels before the editor opens, so it goes first
+            this->assetsFeatureUnit = Editor::AssetsFeatureUnit::Create();
+            this->gameServer->AttachGameFeature(this->assetsFeatureUnit);
+
+            // Runs without -editor: the editor draws into the game's own UI pass
+            this->editorFeatureUnit = Editor::EditorFeatureUnit::Create();
             this->gameServer->AttachGameFeature(this->editorFeatureUnit);
         }
 #endif
@@ -78,15 +77,15 @@ private:
     {
 #ifdef NEBULA_EDITOR_ENABLED
         // The editor goes first, because it releases the panels the graphics feature gave it
-        if (this->newEditorFeatureUnit != nullptr)
-        {
-            this->gameServer->RemoveGameFeature(this->newEditorFeatureUnit);
-            this->newEditorFeatureUnit = nullptr;
-        }
         if (this->editorFeatureUnit != nullptr)
         {
             this->gameServer->RemoveGameFeature(this->editorFeatureUnit);
             this->editorFeatureUnit = nullptr;
+        }
+        if (this->assetsFeatureUnit != nullptr)
+        {
+            this->gameServer->RemoveGameFeature(this->assetsFeatureUnit);
+            this->assetsFeatureUnit = nullptr;
         }
 #endif
         this->gameServer->RemoveGameFeature(this->physicsFeature);
@@ -109,8 +108,8 @@ private:
     Ptr<Demo::DemoGameFeatureUnit> demoFeatureUnit;
 
 #ifdef NEBULA_EDITOR_ENABLED
-    Ptr<EditorFeature::EditorFeatureUnit> editorFeatureUnit;
-    Ptr<Editor::EditorFeatureUnit> newEditorFeatureUnit;
+    Ptr<Editor::EditorFeatureUnit> editorFeatureUnit;
+    Ptr<Editor::AssetsFeatureUnit> assetsFeatureUnit;
 #endif
 };
 
