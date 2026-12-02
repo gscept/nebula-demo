@@ -24,7 +24,7 @@
 					},
 					"PhysicsActor": {
 						"actorType": "Kinematic",
-						"resource": "phys:space/Nebula_SpaceShip_GLTF.actor"
+						"resource": "space:Nebula_SpaceShip_GLTF:phys"
 					},
 					"AudioEmitter": {
 						"clipResource": "audio:space/test.wav",

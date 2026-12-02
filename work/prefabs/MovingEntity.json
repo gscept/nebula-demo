@@ -9,7 +9,7 @@
 						"resource": "mdl:craft/craft_speederA.n3"
 					},
 					"PhysicsActor": {
-						"resource": "phys:craft/craft_speederA.actor",
+						"resource": "craft:craft_speederA:phys",
 						"actorType": "Kinematic"
 					},
 					"Movement": {}

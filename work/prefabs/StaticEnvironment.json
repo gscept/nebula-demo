@@ -9,7 +9,7 @@
 						"resource": "mdl:system/placeholder.n3"
 					},
 					"PhysicsActor": {
-						"resource": "phys:system/placeholder.actor"
+						"resource": "system:placeholder:phys"
 					},
 					"Static": {}
 				}

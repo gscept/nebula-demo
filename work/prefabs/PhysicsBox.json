@@ -9,7 +9,7 @@
 						"resource": "sysmdl:box.n3"
 					},
 					"PhysicsActor": {
-						"resource" : "sysphys:box.actor",
+						"resource" : "system:box:phys",
 						"actorType":  "Dynamic"
 					},
 					"Velocity": {},
